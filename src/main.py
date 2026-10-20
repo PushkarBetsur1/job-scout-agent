@@ -50,6 +50,9 @@ def collect_all(cfg: dict):
 def scan(cfg: dict, db: Database) -> None:
     s = cfg["settings"]
     cutoff = (date.today() - timedelta(days=s["max_age_days"])).isoformat()
+    expired = db.expire_stale(cutoff)
+    if expired:
+        log.info("Expired %d stale unprocessed jobs", expired)
     counts = {"pending": 0, "filtered": 0, "duplicate": 0}
     candidates, seen_ids, seen_keys = [], set(), set()
     for job in collect_all(cfg):
@@ -141,6 +144,8 @@ def score_pending(cfg: dict, db: Database) -> None:
 
 def digest(cfg: dict, db: Database, force: bool = False) -> None:
     s = cfg["settings"]
+    cutoff = (date.today() - timedelta(days=s["max_age_days"])).isoformat()
+    db.expire_stale(cutoff)
     tz = ZoneInfo(s["timezone"])
     now = datetime.now(tz)
     slots = [

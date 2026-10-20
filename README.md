@@ -1,10 +1,10 @@
 # Job Scout Agent
 
-Hourly scan of about 135 sources: company career sites (Workday, Greenhouse, Lever, Ashby, SmartRecruiters), the Amazon and AMD career sites, The Muse, and GitHub new-grad job lists. Each posting is checked against your resume with OpenAI, and the results go to Telegram:
+Twice-hourly scan of about 135 sources: company career sites (Workday, Greenhouse, Lever, Ashby, SmartRecruiters), the Amazon and AMD career sites, The Muse, and GitHub new-grad job lists. Only postings from the last 2 days are scored; newest postings are scored first. Each is checked against your resume with Gemini, and results go to Telegram:
 
 - **90+ fit**: you get an alert right away.
+- **Priority employers**: eligible roles at the configured priority companies alert right away after scoring.
 - **80–89 fit**: the job goes into a digest sent at 9 AM and 6 PM ET.
-- **Other roles that accept a Computer Engineering degree** (for example, software new-grad roles): these go into the digest at **65+** and are labeled "CompE-degree match".
 - **Other roles that accept a Computer Engineering degree** (for example, software new-grad roles): these go into the digest at **65+** and are labeled "CompE-degree match".
 
 Settings, thresholds, preferences, and the company list are in `config/companies.yaml`.
@@ -40,6 +40,6 @@ If the Telegram variables aren't set, messages are printed to the terminal inste
 
 ## Notes
 
-- **Where the data lives**: The SQLite database (`data/jobs.db`) is carried between runs with the GitHub Actions cache. If that cache is evicted, already-seen jobs may be scored and sent again. That is limited by `max_age_days` and the cap on instant alerts per run.
-- **Cost**: $0. Gemini's free tier allows about 1,000 scoring requests a day, and the agent scores 40 jobs an hour to stay under that. The first backlog of about 1,600 jobs takes roughly 2 days to work through. Public repos get unlimited Actions minutes; a private repo would exceed its 2,000 free minutes a month at this scan rate.
+- **Where the data lives**: The SQLite database (`data/jobs.db`) is carried between runs with the GitHub Actions cache. If that cache is evicted, recent jobs may be scored again. Older pending jobs and digest entries expire after the recency window.
+- **Cost and timing**: The agent scores up to 20 jobs per run, scheduled twice hourly, for at most about 960 requests/day. The free Gemini tier has rate limits, and GitHub may delay or skip scheduled runs, so alerts are not guaranteed at posting time.
 - **Adding companies**: For a Workday site, take the career URL `https://<host>.myworkdayjobs.com/<site>` and look in the browser network tab for the `/wday/cxs/<tenant>/<site>/jobs` request. For Greenhouse, Lever, or Ashby, the board token is the slug in the job board URL.

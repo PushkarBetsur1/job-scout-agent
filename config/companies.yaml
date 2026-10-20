@@ -19,8 +19,8 @@ settings:
   digest_threshold: 80           # hardware/embedded/semiconductor roles: score >= this -> next digest
   degree_match_threshold: 65     # other roles that accept a Computer Engineering degree: score >= this -> next digest
   max_instant_alerts_per_run: 10 # overflow goes to the digest
-  max_llm_jobs_per_run: 40       # Gemini free tier allows ~1,000 requests/day; 40/hour stays under it
-  max_age_days: 14               # ignore postings older than this (when the date is known)
+  max_llm_jobs_per_run: 20       # twice-hourly scans keep the Gemini free-tier ceiling near 960/day
+  max_age_days: 2                # only process recent postings; older pending/digest jobs expire
   llm_provider: gemini           # gemini (free tier, GEMINI_API_KEY) or openai (paid, OPENAI_API_KEY)
   llm_model: gemini-flash-lite-latest  # for openai use e.g. gpt-4o-mini; override with LLM_MODEL secret
   llm_min_seconds_between_calls: 5     # keeps under the free tier's per-minute limit

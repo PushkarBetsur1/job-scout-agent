@@ -85,9 +85,21 @@ class Database:
     def get(self, job_id: str) -> dict:
         return _to_dict(self.conn.execute("SELECT * FROM jobs WHERE id = ?", (job_id,)).fetchone())
 
+    def expire_stale(self, cutoff: str) -> int:
+        cursor = self.conn.execute(
+            """UPDATE jobs SET status = 'filtered', filter_reason = 'posting outside recency window',
+               description = NULL, digest_queued = 0
+               WHERE (status = 'pending' OR
+                      (status = 'scored' AND digest_queued = 1 AND digested_at IS NULL AND alerted_at IS NULL))
+                 AND COALESCE(posted_at, substr(first_seen, 1, 10)) < ?""",
+            (cutoff,),
+        )
+        return cursor.rowcount
+
     def pending(self, limit: int) -> list[dict]:
         rows = self.conn.execute(
-            "SELECT * FROM jobs WHERE status = 'pending' AND score_attempts < ? ORDER BY first_seen LIMIT ?",
+            """SELECT * FROM jobs WHERE status = 'pending' AND score_attempts < ?
+               ORDER BY COALESCE(posted_at, substr(first_seen, 1, 10)) DESC, first_seen DESC LIMIT ?""",
             (MAX_SCORE_ATTEMPTS, limit),
         )
         return [_to_dict(r) for r in rows]
