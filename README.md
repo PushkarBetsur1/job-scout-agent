@@ -1,7 +1,7 @@
 # Job Scout Agent
 
 Twice-hourly scan of about 135 sources: company career sites (Workday, Greenhouse, Lever, Ashby, SmartRecruiters), the Amazon and AMD career sites, The Muse, and GitHub new-grad job lists. Only postings from the last 2 days are scored; newest postings are scored first. Each is checked against your resume with Gemini, and results go to Telegram:
-
+edit 
 - **90+ fit**: you get an alert right away.
 - **Priority employers**: eligible roles at the configured priority companies alert right away after scoring.
 - **80–89 fit**: the job goes into a digest sent at 9 AM and 6 PM ET.
